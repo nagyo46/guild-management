@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>ギルド経営シミュレーション</title>
-    <link rel="stylesheet" href="style.css?v=34" />
+    <link rel="stylesheet" href="style.css?v=49" />
   </head>
   <body>
     <div class="app">
@@ -37,16 +37,19 @@
         <button type="button" id="bankruptBtn" class="danger">自己破産</button>
       </section>
 
-      <section class="card report-card">
-        <h2>前日の結果</h2>
-        <ul id="dailyReport"></ul>
+      <section class="card report-card" id="dailyReportCard">
+        <div class="section-head">
+          <h2>前日の結果</h2>
+          <button type="button" id="reportDetailBtn" class="secondary" hidden>詳細</button>
+        </div>
+        <div id="dailySummary" class="daily-summary"></div>
+        <ul id="dailyReport" hidden></ul>
       </section>
 
       <main class="layout">
         <section class="card">
           <div class="section-head">
             <h2>所属冒険者</h2>
-            <p>行き先の初期値は最後に探索した場所です。体力が30以下なら待機になり、待機して30を超えると最後に探索した場所に戻ります。1つのダンジョンには最大4人までです。</p>
           </div>
           <div id="roster" class="stack"></div>
         </section>
@@ -54,7 +57,6 @@
         <section class="card">
           <div class="section-head">
             <h2>探検先ダンジョン</h2>
-            <p>難易度はギルドレベル×2以下から選べます。出発予定がある場所だけ表示します。</p>
           </div>
           <div id="dungeons" class="stack"></div>
         </section>
@@ -62,7 +64,6 @@
         <section class="card">
           <div class="section-head">
             <h2>本日の志願者</h2>
-            <p>毎日3人が現れます。雇用費を払うと加入します。</p>
           </div>
           <div id="recruits" class="stack"></div>
         </section>
@@ -70,7 +71,6 @@
         <section class="card">
           <div class="section-head">
             <h2>倉庫</h2>
-            <p>買い取った宝物は、設定した日数が経つと売れます。</p>
           </div>
           <div id="inventory" class="stack"></div>
         </section>
@@ -119,6 +119,6 @@
       </div>
     </div>
 
-    <script src="game.js?v=34"></script>
+    <script src="game.js?v=49"></script>
   </body>
 </html>

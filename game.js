@@ -29,8 +29,19 @@
     fast: "レベルアップ速度が5倍になる",
     party: "50%の確率でパーティ全員のレベルが+20される",
   };
-  const FAMILY_NAMES = ["黒鉄", "白峰", "青葉", "赤羽", "銀乃", "藤宮", "風間", "月城", "星野", "霧島", "朝倉", "桐生", "神楽", "氷室", "遠野", "桜庭", "九条", "鷹司", "水瀬", "雨宮"];
-  const GIVEN_NAMES = ["レイン", "ミナト", "ガルド", "セリカ", "トウマ", "ユナ", "ハヤト", "リゼ", "オボロ", "カナデ", "シン", "アカリ", "グレン", "ナギ", "フィオ", "クロウ", "シオン", "マコト", "ヒナタ", "レン", "クロエ", "ダリウス", "ミオ", "カイ", "ノエル", "サクラ", "ジン", "エリス", "ハルト", "ルナ"];
+  const GIVEN_NAMES = [
+    "レイン", "ミナト", "ガルド", "セリカ", "トウマ", "ユナ", "ハヤト", "リゼ", "オボロ", "カナデ",
+    "シン", "アカリ", "グレン", "ナギ", "フィオ", "クロウ", "シオン", "マコト", "ヒナタ", "レン",
+    "クロエ", "ダリウス", "ミオ", "カイ", "ノエル", "サクラ", "ジン", "エリス", "ハルト", "ルナ",
+    "アレン", "イリス", "ウィル", "エイジ", "オルガ", "カイト", "キョウ", "クルト", "ケイ", "コウ",
+    "サキ", "ソラ", "リク", "ユウ", "メイ", "リン", "アスカ", "カエデ", "ツバサ", "ヒカル",
+    "ナオ", "リョウ", "ケン", "マサキ", "ショウ", "ユウト", "ハルカ", "アオイ", "ミドリ", "モモ",
+    "スズ", "ラン", "アン", "エマ", "レオ", "リオ", "ノア", "ユイ", "コトネ", "シズク",
+    "ホタル", "カノン", "ミサキ", "アヤメ", "ツムギ", "ヒビキ", "カケル", "ソウタ", "ミツキ", "チヒロ",
+    "アキラ", "ナナミ", "ユズキ", "コハル", "イオリ", "スバル", "ヤマト", "ヒイロ", "セナ", "トキ",
+    "ジーク", "レオン", "アリス", "マリア", "ソフィア", "エレナ", "オスカー", "リリア", "フレイ", "セシル",
+    "モニカ", "ニーナ", "カーラ", "ロゼ", "ジュディ", "ハンス", "クラウス", "ベル", "イザベル", "ヒューゴ",
+  ];
   const DUNGEON_NAMES = ["苔むす洞窟", "忘れられた坑道", "霧の湿地", "黒鉄の廃坑", "竜骨の谷", "時計塔の地下", "沈黙の神殿", "灰の森", "氷結の回廊", "星落ちの井戸"];
   const TREASURE_NAMES = {
     E: ["欠けた銅貨", "曇った魔石", "古い地図"],
@@ -67,6 +78,9 @@
     recruits: document.getElementById("recruits"),
     inventory: document.getElementById("inventory"),
     dailyReport: document.getElementById("dailyReport"),
+    dailySummary: document.getElementById("dailySummary"),
+    dailyReportCard: document.getElementById("dailyReportCard"),
+    reportDetailBtn: document.getElementById("reportDetailBtn"),
     log: document.getElementById("log"),
     overlay: document.getElementById("choiceOverlay"),
     choiceTitle: document.getElementById("choiceTitle"),
@@ -92,6 +106,9 @@
     inventory: [],
     log: [],
     dailyReport: [],
+    dailySummary: null,
+    capturingReport: false,
+    reportDetailsOpen: false,
     nextId: 1,
     pendingChoice: null,
     pendingExileId: null,
@@ -110,7 +127,19 @@
     const entry = { day: state.day, text, death };
     state.log.unshift(entry);
     state.log = state.log.slice(0, 50);
-    state.dailyReport.push(entry);
+    if (state.capturingReport) state.dailyReport.push(entry);
+  }
+
+  function emptySummary() {
+    return {
+      day: state.day,
+      goldBefore: state.gold,
+      goldAfter: state.gold,
+      expeditions: [],
+      waited: [],
+      sales: [],
+      left: [],
+    };
   }
 
   function totalForLevel(level) {
@@ -152,10 +181,10 @@
   function makeName() {
     const taken = usedNames();
     for (let i = 0; i < 50; i += 1) {
-      const name = `${pick(FAMILY_NAMES)} ${pick(GIVEN_NAMES)}`;
+      const name = pick(GIVEN_NAMES);
       if (!taken.has(name)) return name;
     }
-    return `${pick(FAMILY_NAMES)} ${pick(GIVEN_NAMES)}${rand(2, 99)}`;
+    return `${pick(GIVEN_NAMES)}${rand(2, 99)}`;
   }
 
   function dungeonDifficultyOf(assignment) {
@@ -346,6 +375,7 @@
       }
       if (item.daysLeft <= 0) {
         state.gold += item.sellPrice;
+        if (state.dailySummary) state.dailySummary.sales.push({ name: item.name, rank: item.rank, price: item.sellPrice });
         addLog(`${item.name} が ${money(item.sellPrice)} で売れた。`);
       } else {
         kept.push(item);
@@ -358,22 +388,25 @@
     if (state.inventory.length >= cap().stock) {
       member.loyalty = clamp(member.loyalty - 5, 0, 100);
       addLog(`倉庫がいっぱいで ${member.name} の ${treasure.name} を買い取れなかった。`);
-      return false;
+      return { bought: false, name: treasure.name, rank: treasure.rank, reason: "倉庫" };
     }
     const price = Math.round(treasure.base * BUY_MULT[state.buyTier]);
     if (state.gold < price) {
       member.loyalty = clamp(member.loyalty - 5, 0, 100);
       addLog(`資金不足で ${member.name} の ${treasure.name} を買い取れなかった。`);
-      return false;
+      return { bought: false, name: treasure.name, rank: treasure.rank, reason: "資金" };
     }
     state.gold -= price;
     member.buyTotal += price;
+    const levelFrom = member.level;
     const nextLevel = levelFromTotal(member.buyTotal, member.reincarnatorAbility === "fast");
+    let revealed = false;
     if (nextLevel > member.level) {
       const hiddenReincarnator = member.isReincarnator && member.level < 10;
       addLog(`${member.name} は Lv${member.level} から Lv${nextLevel} に上がった。`);
       member.level = nextLevel;
       if (hiddenReincarnator && member.level >= 10) {
+        revealed = true;
         addLog(`${member.name} は異世界転生者だと判明した。`);
       }
     }
@@ -386,7 +419,7 @@
       fresh: true,
     });
     addLog(`${member.name} から ${treasure.name}（${treasure.rank}）を ${money(price)} で買い取った。`);
-    return true;
+    return { bought: true, name: treasure.name, rank: treasure.rank, price, levelFrom, levelTo: member.level, revealed };
   }
 
   function applyBuyLoyalty(member, bought) {
@@ -421,12 +454,47 @@
       party.forEach((member) => departedIds.add(member.id));
       const burst = party.some((member) => member.reincarnatorAbility === "party") && Math.random() < 0.5;
       const fail = failChance(party, dungeon, burst);
+      const expedition = {
+        name: dungeon.name,
+        difficulty: dungeon.difficulty,
+        failChance: fail,
+        failed: false,
+        members: party.map((member) => ({
+          name: member.name,
+          died: false,
+          overwork: false,
+          deathChance: deathChance(member, party, dungeon, burst),
+          loot: [],
+          levelFrom: member.level,
+          levelTo: member.level,
+          loyaltyFrom: member.loyalty,
+          loyaltyTo: member.loyalty,
+          staminaFrom: member.stamina,
+          staminaTo: member.stamina,
+          revealed: false,
+        })),
+      };
+      const syncMemberStats = () => {
+        party.forEach((member) => {
+          const row = rowOf(member);
+          row.levelTo = member.level;
+          row.loyaltyTo = member.loyalty;
+          row.staminaTo = member.stamina;
+        });
+      };
+      const rowOf = (member) => expedition.members.find((row) => row.name === member.name);
       addLog(`${dungeon.name}（難易度${dungeon.difficulty}）へ ${party.map((m) => m.name).join("・")} が出発した。失敗率 ${fail}%。`);
       if (Math.random() * 100 < fail) {
+        expedition.failed = true;
         party.forEach((member) => {
-          if (!applyAdventureFatigue(member)) deadIds.add(member.id);
+          if (!applyAdventureFatigue(member)) {
+            deadIds.add(member.id);
+            rowOf(member).overwork = true;
+          }
         });
         addLog(`${dungeon.name} の攻略に失敗し、全員が手ぶらで帰還した。`);
+        syncMemberStats();
+        if (state.dailySummary) state.dailySummary.expeditions.push(expedition);
         return;
       }
 
@@ -436,6 +504,7 @@
         const death = deathChance(member, party, dungeon, burst);
         if (Math.random() * 100 < death) {
           deadIds.add(member.id);
+          rowOf(member).died = true;
           addLog(`${member.name} は ${dungeon.name} で命を落とした。死亡率 ${death}%。`, true);
         } else {
           survivors.push(member);
@@ -448,12 +517,23 @@
           : dungeon.difficulty * maxLevel;
         const lootCount = Math.random() < extraLootChance(member) ? 2 : 1;
         let bought = false;
+        const row = rowOf(member);
         for (let i = 0; i < lootCount; i += 1) {
-          bought = buyTreasure(member, makeTreasure(scoreBase + rand(0, 20))) || bought;
+          const result = buyTreasure(member, makeTreasure(scoreBase + rand(0, 20)));
+          row.loot.push(result);
+          if (result.bought) {
+            bought = true;
+            if (result.revealed) row.revealed = true;
+          }
         }
         applyBuyLoyalty(member, bought);
-        if (!applyAdventureFatigue(member)) deadIds.add(member.id);
+        if (!applyAdventureFatigue(member)) {
+          deadIds.add(member.id);
+          row.overwork = true;
+        }
       });
+      syncMemberStats();
+      if (state.dailySummary) state.dailySummary.expeditions.push(expedition);
     });
 
     state.members = state.members.filter((member) => !deadIds.has(member.id));
@@ -461,13 +541,17 @@
     state.members.forEach((member) => {
       if (!departedIds.has(member.id)) {
         member.stamina = clamp(member.stamina + 50, 0, 100);
+        if (state.dailySummary) state.dailySummary.waited.push(member.name);
       }
     });
   }
 
   function removeDisloyal() {
     const leaving = state.members.filter((member) => member.loyalty <= 0);
-    leaving.forEach((member) => addLog(`${member.name} は忠誠心を失い、ギルドを去った。`));
+    leaving.forEach((member) => {
+      if (state.dailySummary) state.dailySummary.left.push(member.name);
+      addLog(`${member.name} は忠誠心を失い、ギルドを去った。`);
+    });
     state.members = state.members.filter((member) => member.loyalty > 0);
   }
 
@@ -513,13 +597,23 @@
     enforcePartyLimit();
     state.members.forEach(rememberDestination);
     state.dailyReport = [];
+    state.dailySummary = emptySummary();
+    state.capturingReport = true;
+    state.reportDetailsOpen = false;
     resolveExpeditions();
     sellInventory();
     removeDisloyal();
+    state.dailySummary.goldAfter = state.gold;
+    state.capturingReport = false;
     state.day += 1;
     refreshWorld();
     maybeAskReincarnatorChoice();
     render();
+    scrollToDailyReport();
+  }
+
+  function scrollToDailyReport() {
+    els.dailyReportCard.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function renderPerson(person, mode) {
@@ -602,6 +696,143 @@
     });
   }
 
+  function renderDailySummary() {
+    const summary = state.dailySummary;
+    els.dailySummary.innerHTML = "";
+    if (!summary) {
+      els.reportDetailBtn.hidden = true;
+      els.dailyReport.hidden = true;
+      els.dailySummary.innerHTML = `<p class="muted">まだ前日の結果はありません。</p>`;
+      return;
+    }
+
+    if (!summary.expeditions.length) {
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = "この日は誰もダンジョンへ出発しませんでした。";
+      els.dailySummary.appendChild(note);
+    } else {
+      const list = document.createElement("div");
+      list.className = "report-expeditions";
+      summary.expeditions.forEach((expedition) => {
+        const card = document.createElement("article");
+        card.className = "report-expedition";
+        const head = document.createElement("div");
+        head.className = "report-expedition-head";
+        head.innerHTML = `
+          <div>
+            <div class="report-title">
+              <strong>${expedition.name}</strong>
+              <span class="report-badge ${expedition.failed ? "fail" : "success"}">${expedition.failed ? "失敗" : "成功"}</span>
+            </div>
+            <p class="muted">難易度 ${expedition.difficulty} / 失敗率 ${expedition.failChance}%</p>
+          </div>
+        `;
+        const tableWrap = document.createElement("div");
+        tableWrap.className = "report-table-wrap";
+        const table = document.createElement("table");
+        table.className = "report-table";
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>名前</th>
+              <th>結果</th>
+              <th>宝物 / 買取額</th>
+              <th>レベル</th>
+              <th>忠誠心</th>
+              <th>体力</th>
+              <th>備考</th>
+            </tr>
+          </thead>
+        `;
+        const body = document.createElement("tbody");
+        expedition.members.forEach((member) => {
+          const dead = member.died || member.overwork;
+          const status = member.died ? "死亡" : member.overwork ? "過労死" : expedition.failed ? "帰還" : "生還";
+          const loot = member.loot.length
+            ? member.loot.map((item) => (
+              item.bought
+                ? `<span class="report-chip">${item.name} ${item.rank} / ${money(item.price)}</span>`
+                : `<span class="report-chip miss">${item.name} ${item.rank} 買えず</span>`
+            )).join("")
+            : "—";
+          const level = member.levelTo > member.levelFrom
+            ? `Lv${member.levelFrom} → Lv${member.levelTo}`
+            : `Lv${member.levelTo}`;
+          const loyalty = `${member.loyaltyFrom} → ${member.loyaltyTo}`;
+          const stamina = `${member.staminaFrom} → ${member.staminaTo}`;
+          const note = member.revealed ? "異世界転生者が判明" : "—";
+          const row = document.createElement("tr");
+          if (dead) row.className = "dead";
+          row.innerHTML = `
+            <td data-label="名前">${member.name}</td>
+            <td data-label="結果">${status}</td>
+            <td data-label="宝物 / 買取額"><div class="report-loot">${loot}</div></td>
+            <td data-label="レベル">${level}</td>
+            <td data-label="忠誠心">${loyalty}</td>
+            <td data-label="体力">${stamina}</td>
+            <td data-label="備考">${note}</td>
+          `;
+          body.appendChild(row);
+        });
+        table.appendChild(body);
+        tableWrap.appendChild(table);
+        card.appendChild(head);
+        card.appendChild(tableWrap);
+        list.appendChild(card);
+      });
+      els.dailySummary.appendChild(list);
+    }
+
+    if (summary.sales.length) {
+      const card = document.createElement("article");
+      card.className = "report-expedition";
+      const head = document.createElement("div");
+      head.className = "report-expedition-head";
+      head.innerHTML = `<strong>売却</strong>`;
+      const tableWrap = document.createElement("div");
+      tableWrap.className = "report-table-wrap";
+      const table = document.createElement("table");
+      table.className = "report-table report-table-sales";
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>宝物</th>
+            <th>ランク</th>
+            <th>売却額</th>
+          </tr>
+        </thead>
+      `;
+      const body = document.createElement("tbody");
+      summary.sales.forEach((item) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${item.name}</td>
+          <td>${item.rank}</td>
+          <td>${money(item.price)}</td>
+        `;
+        body.appendChild(row);
+      });
+      table.appendChild(body);
+      tableWrap.appendChild(table);
+      card.appendChild(head);
+      card.appendChild(tableWrap);
+      els.dailySummary.appendChild(card);
+    }
+
+    if (summary.left.length) {
+      const note = document.createElement("article");
+      note.className = "report-note";
+      note.innerHTML = `<strong>離脱</strong><p class="muted">${summary.left.join("・")} がギルドを去った。</p>`;
+      els.dailySummary.appendChild(note);
+    }
+
+    els.reportDetailBtn.hidden = false;
+    els.reportDetailBtn.textContent = state.reportDetailsOpen ? "詳細を閉じる" : "詳細";
+    els.dailyReport.hidden = !state.reportDetailsOpen;
+    renderEntries(els.dailyReport, state.dailyReport, "この日の記録はありません。");
+  }
+
   function render() {
     els.day.textContent = String(state.day);
     els.gold.textContent = money(state.gold);
@@ -651,7 +882,7 @@
       els.inventory.appendChild(card);
     });
 
-    renderEntries(els.dailyReport, state.dailyReport, "まだ前日の結果はありません。");
+    renderDailySummary();
     renderEntries(els.log, state.log, "記録はまだありません。");
   }
 
@@ -697,6 +928,10 @@
   });
   document.querySelectorAll(".next-day-btn").forEach((button) => {
     button.addEventListener("click", nextDay);
+  });
+  els.reportDetailBtn.addEventListener("click", () => {
+    state.reportDetailsOpen = !state.reportDetailsOpen;
+    renderDailySummary();
   });
   document.addEventListener("click", (event) => {
     const tip = event.target.closest(".tag.tip");
@@ -753,6 +988,9 @@
     state.inventory = [];
     state.log = [];
     state.dailyReport = [];
+    state.dailySummary = null;
+    state.capturingReport = false;
+    state.reportDetailsOpen = false;
     state.nextId = 1;
     state.pendingChoice = null;
     state.pendingExileId = null;
