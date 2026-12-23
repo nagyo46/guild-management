@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>ギルド経営シミュレーション</title>
-    <link rel="stylesheet" href="style.css?v=49" />
+    <link rel="stylesheet" href="style.css?v=51" />
   </head>
   <body>
     <div class="app">
@@ -77,8 +77,11 @@
       </main>
 
       <section class="card log-card">
-        <h2>ギルド日誌</h2>
-        <ol id="log"></ol>
+        <div class="section-head">
+          <h2>ギルド日誌</h2>
+          <button type="button" id="logToggleBtn" class="secondary">日誌を見る</button>
+        </div>
+        <ol id="log" hidden></ol>
       </section>
     </div>
 
@@ -119,6 +122,6 @@
       </div>
     </div>
 
-    <script src="game.js?v=49"></script>
+    <script src="game.js?v=51"></script>
   </body>
 </html>

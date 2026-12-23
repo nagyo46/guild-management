@@ -79,8 +79,8 @@
     inventory: document.getElementById("inventory"),
     dailyReport: document.getElementById("dailyReport"),
     dailySummary: document.getElementById("dailySummary"),
-    dailyReportCard: document.getElementById("dailyReportCard"),
     reportDetailBtn: document.getElementById("reportDetailBtn"),
+    logToggleBtn: document.getElementById("logToggleBtn"),
     log: document.getElementById("log"),
     overlay: document.getElementById("choiceOverlay"),
     choiceTitle: document.getElementById("choiceTitle"),
@@ -109,6 +109,7 @@
     dailySummary: null,
     capturingReport: false,
     reportDetailsOpen: false,
+    logOpen: false,
     nextId: 1,
     pendingChoice: null,
     pendingExileId: null,
@@ -609,11 +610,11 @@
     refreshWorld();
     maybeAskReincarnatorChoice();
     render();
-    scrollToDailyReport();
+    scrollToTop();
   }
 
-  function scrollToDailyReport() {
-    els.dailyReportCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function renderPerson(person, mode) {
@@ -878,11 +879,13 @@
     state.inventory.forEach((item) => {
       const card = document.createElement("article");
       card.className = "item";
-      card.innerHTML = `<div><strong>${item.name}</strong><p class="muted">${item.rank} / ${money(item.sellPrice)}</p></div><span>${item.daysLeft <= 0 ? "本日売約" : `あと${item.daysLeft}日`}</span>`;
+      card.innerHTML = `<div><strong>${item.name}</strong><p class="muted">${item.rank} / ${money(item.sellPrice)}</p></div><span>${item.daysLeft <= 0 ? "本日売約" : `売却まであと${item.daysLeft}日`}</span>`;
       els.inventory.appendChild(card);
     });
 
     renderDailySummary();
+    els.logToggleBtn.textContent = state.logOpen ? "日誌を閉じる" : "日誌を見る";
+    els.log.hidden = !state.logOpen;
     renderEntries(els.log, state.log, "記録はまだありません。");
   }
 
@@ -932,6 +935,10 @@
   els.reportDetailBtn.addEventListener("click", () => {
     state.reportDetailsOpen = !state.reportDetailsOpen;
     renderDailySummary();
+  });
+  els.logToggleBtn.addEventListener("click", () => {
+    state.logOpen = !state.logOpen;
+    render();
   });
   document.addEventListener("click", (event) => {
     const tip = event.target.closest(".tag.tip");
@@ -991,6 +998,7 @@
     state.dailySummary = null;
     state.capturingReport = false;
     state.reportDetailsOpen = false;
+    state.logOpen = false;
     state.nextId = 1;
     state.pendingChoice = null;
     state.pendingExileId = null;
