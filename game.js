@@ -115,6 +115,67 @@
     pendingExileId: null,
   };
 
+  const SAVE_KEY = "guild-management-save";
+
+  function saveGame() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        version: 1,
+        day: state.day,
+        gold: state.gold,
+        expand: state.expand,
+        buyTier: state.buyTier,
+        sellTier: state.sellTier,
+        members: state.members,
+        recruits: state.recruits,
+        dungeons: state.dungeons,
+        inventory: state.inventory,
+        log: state.log,
+        dailyReport: state.dailyReport,
+        dailySummary: state.dailySummary,
+        reportDetailsOpen: state.reportDetailsOpen,
+        logOpen: state.logOpen,
+        nextId: state.nextId,
+        pendingChoice: state.pendingChoice,
+      }));
+    } catch (error) {
+      // Ignore storage failures such as private mode or a full quota.
+    }
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data || data.version !== 1) return false;
+      if (!Number.isFinite(data.day) || !Number.isFinite(data.gold) || !Number.isInteger(data.expand)) return false;
+      if (!Array.isArray(data.members) || !Array.isArray(data.recruits) || !Array.isArray(data.dungeons)) return false;
+      if (!Array.isArray(data.inventory) || !Array.isArray(data.log) || !Array.isArray(data.dailyReport)) return false;
+      state.day = data.day;
+      state.gold = data.gold;
+      state.expand = data.expand;
+      state.buyTier = TIERS.includes(data.buyTier) ? data.buyTier : "普通";
+      state.sellTier = TIERS.includes(data.sellTier) ? data.sellTier : "普通";
+      state.members = data.members;
+      state.recruits = data.recruits;
+      state.dungeons = data.dungeons;
+      state.inventory = data.inventory;
+      state.log = data.log;
+      state.dailyReport = data.dailyReport;
+      state.dailySummary = data.dailySummary || null;
+      state.capturingReport = false;
+      state.reportDetailsOpen = Boolean(data.reportDetailsOpen);
+      state.logOpen = Boolean(data.logOpen);
+      state.nextId = Number.isFinite(data.nextId) ? data.nextId : 1;
+      state.pendingChoice = data.pendingChoice || null;
+      state.pendingExileId = null;
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
   function pick(list) { return list[rand(0, list.length - 1)]; }
@@ -895,6 +956,7 @@
     els.logToggleBtn.textContent = state.logOpen ? "日誌を閉じる" : "日誌を見る";
     els.log.hidden = !state.logOpen;
     renderEntries(els.log, state.log, "記録はまだありません。");
+    saveGame();
   }
 
   TIERS.forEach((tier) => {
@@ -943,6 +1005,7 @@
   els.reportDetailBtn.addEventListener("click", () => {
     state.reportDetailsOpen = !state.reportDetailsOpen;
     renderDailySummary();
+    saveGame();
   });
   els.logToggleBtn.addEventListener("click", () => {
     state.logOpen = !state.logOpen;
@@ -1019,8 +1082,12 @@
     render();
   }
 
-  refreshWorld();
-  addLog("ギルドを開いた。まずは志願者を雇用しよう。");
-  state.dailyReport = [];
+  if (!loadGame()) {
+    refreshWorld();
+    addLog("ギルドを開いた。まずは志願者を雇用しよう。");
+    state.dailyReport = [];
+  } else if (state.pendingChoice) {
+    maybeAskReincarnatorChoice();
+  }
   render();
 })();
