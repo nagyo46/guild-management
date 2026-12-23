@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ギルド経営シミュレーション</title>
+    <link rel="stylesheet" href="style.css?v=34" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">GUILD OFFICE</p>
+          <h1>ギルド経営シミュレーション</h1>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>日数</span><strong id="dayLabel">1</strong></div>
+          <div class="stat"><span>所持金</span><strong id="goldLabel">2500 G</strong></div>
+          <div class="stat"><span>ギルドLv</span><strong id="guildLevelLabel">1</strong></div>
+          <div class="stat"><span>団員</span><strong id="memberLabel">0 / 3</strong></div>
+          <div class="stat"><span>倉庫</span><strong id="stockLabel">0 / 7</strong></div>
+        </div>
+      </header>
+
+      <section class="toolbar card">
+        <label>
+          買取額
+          <select id="buyTier"></select>
+        </label>
+        <label>
+          販売額
+          <select id="sellTier"></select>
+        </label>
+        <button type="button" id="expandBtn">ギルド拡張</button>
+        <button type="button" id="nextDayBtn" class="next-day-btn">出発して翌日へ</button>
+        <button type="button" id="standbyAllBtn" class="secondary standby-all-btn">全員待機して翌日へ</button>
+        <button type="button" id="bankruptBtn" class="danger">自己破産</button>
+      </section>
+
+      <section class="card report-card">
+        <h2>前日の結果</h2>
+        <ul id="dailyReport"></ul>
+      </section>
+
+      <main class="layout">
+        <section class="card">
+          <div class="section-head">
+            <h2>所属冒険者</h2>
+            <p>行き先の初期値は最後に探索した場所です。体力が30以下なら待機になり、待機して30を超えると最後に探索した場所に戻ります。1つのダンジョンには最大4人までです。</p>
+          </div>
+          <div id="roster" class="stack"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>探検先ダンジョン</h2>
+            <p>難易度はギルドレベル×2以下から選べます。出発予定がある場所だけ表示します。</p>
+          </div>
+          <div id="dungeons" class="stack"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>本日の志願者</h2>
+            <p>毎日3人が現れます。雇用費を払うと加入します。</p>
+          </div>
+          <div id="recruits" class="stack"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>倉庫</h2>
+            <p>買い取った宝物は、設定した日数が経つと売れます。</p>
+          </div>
+          <div id="inventory" class="stack"></div>
+        </section>
+      </main>
+
+      <section class="card log-card">
+        <h2>ギルド日誌</h2>
+        <ol id="log"></ol>
+      </section>
+    </div>
+
+    <div class="mobile-bar">
+      <button type="button" class="next-day-btn">出発して翌日へ</button>
+      <button type="button" class="secondary standby-all-btn">全員待機して翌日へ</button>
+    </div>
+
+    <div class="overlay" id="choiceOverlay" hidden>
+      <div class="overlay-card">
+        <p class="eyebrow">異世界転生者</p>
+        <h2 id="choiceTitle">レベル40の力を選ぶ</h2>
+        <div id="choiceButtons" class="stack"></div>
+      </div>
+    </div>
+
+    <div class="overlay" id="bankruptOverlay" hidden>
+      <div class="overlay-card">
+        <p class="eyebrow">自己破産</p>
+        <h2>自己破産しますか？</h2>
+        <p class="muted">進行状況はすべてリセットされます。</p>
+        <div class="confirm-actions">
+          <button type="button" id="bankruptCancelBtn" class="secondary">キャンセル</button>
+          <button type="button" id="bankruptConfirmBtn" class="danger">自己破産する</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="exileOverlay" hidden>
+      <div class="overlay-card">
+        <p class="eyebrow">追放</p>
+        <h2 id="exileTitle">この冒険者を追放しますか？</h2>
+        <p class="muted">ギルドから外れ、所属冒険者からいなくなります。</p>
+        <div class="confirm-actions">
+          <button type="button" id="exileCancelBtn" class="secondary">キャンセル</button>
+          <button type="button" id="exileConfirmBtn" class="danger">追放する</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="game.js?v=34"></script>
+  </body>
+</html>
