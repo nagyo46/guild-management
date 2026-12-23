@@ -629,7 +629,11 @@
           <span class="tag">Lv${person.level}</span>
           ${hiddenTraitTags(person, mode)}
         </div>
-        <span class="muted">忠誠心 <span class="loyalty ${person.loyalty <= 20 ? "low" : ""}">${person.loyalty}</span> / 体力 <span class="stamina ${person.stamina <= 30 ? "low" : ""}">${person.stamina}</span> / 買取累計 ${money(person.buyTotal)}${mode === "member" ? ` / 死亡率 <span class="death-rate ${death !== null && death >= 30 ? "low" : ""}">${death === null ? "-" : `${death}%`}</span>` : ""}</span>
+        <span class="muted person-stats">
+          <span class="stat-line">忠誠心 <span class="loyalty ${person.loyalty <= 20 ? "low" : ""}">${person.loyalty}</span> / 体力 <span class="stamina ${person.stamina <= 30 ? "low" : ""}">${person.stamina}</span></span>
+          <span class="stat-line">買取累計 ${money(person.buyTotal)}</span>
+          ${mode === "member" ? `<span class="stat-line">死亡率 <span class="death-rate ${death !== null && death >= 30 ? "low" : ""}">${death === null ? "-" : `${death}%`}</span></span>` : ""}
+        </span>
       </div>
     `;
     if (mode === "recruit") {
@@ -866,7 +870,11 @@
       card.className = "dungeon";
       card.innerHTML = `
         <strong>${dungeon.name}</strong>
-        <p class="muted">難易度 ${dungeon.difficulty} / パーティ ${party.length} / ${MAX_PARTY}人 / 失敗率 ${failChance(party, dungeon, false)}%</p>
+        <p class="muted dungeon-stats">
+          <span>難易度 ${dungeon.difficulty}</span>
+          <span>パーティ ${party.length} / ${MAX_PARTY}人</span>
+          <span>失敗率 ${failChance(party, dungeon, false)}%</span>
+        </p>
       `;
       els.dungeons.appendChild(card);
     });

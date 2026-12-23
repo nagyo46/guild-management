@@ -116,6 +116,11 @@ button:disabled { opacity: 0.45; cursor: default; }
   min-width: 180px;
 }
 .meta { display: grid; gap: 4px; }
+.person-stats .stat-line + .stat-line::before,
+.dungeon-stats span + span::before {
+  content: " / ";
+}
+.dungeon-stats span { display: inline; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag {
   font-size: 11px;
@@ -278,7 +283,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   }
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
     gap: 8px;
   }
   .layout > section {
@@ -295,6 +300,14 @@ button:disabled { opacity: 0.45; cursor: default; }
   .layout h2 { font-size: 15px; }
   .person-actions { min-width: 0; }
   .layout .muted { overflow-wrap: anywhere; }
+  .person-stats .stat-line,
+  .dungeon-stats span {
+    display: block;
+  }
+  .person-stats .stat-line + .stat-line::before,
+  .dungeon-stats span + span::before {
+    content: none;
+  }
   .topbar, .section-head {
     align-items: start;
   }
