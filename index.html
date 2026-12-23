@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>ギルド経営シミュレーション</title>
-    <link rel="stylesheet" href="style.css?v=52" />
+    <link rel="stylesheet" href="style.css?v=57" />
   </head>
   <body>
     <div class="app">
@@ -18,7 +18,7 @@
           <div class="stat"><span>所持金</span><strong id="goldLabel">2500 G</strong></div>
           <div class="stat"><span>ギルドLv</span><strong id="guildLevelLabel">1</strong></div>
           <div class="stat"><span>団員</span><strong id="memberLabel">0 / 3</strong></div>
-          <div class="stat"><span>倉庫</span><strong id="stockLabel">0 / 7</strong></div>
+          <div class="stat"><span>販売品</span><strong id="stockLabel">0 / 7</strong></div>
         </div>
       </header>
 
@@ -31,10 +31,8 @@
           販売額
           <select id="sellTier"></select>
         </label>
-        <button type="button" id="expandBtn">ギルド拡張</button>
         <button type="button" id="nextDayBtn" class="next-day-btn">出発して翌日へ</button>
         <button type="button" id="standbyAllBtn" class="secondary standby-all-btn">全員待機して翌日へ</button>
-        <button type="button" id="bankruptBtn" class="danger">自己破産</button>
       </section>
 
       <section class="card report-card" id="dailyReportCard">
@@ -47,30 +45,35 @@
       </section>
 
       <main class="layout">
-        <section class="card">
+        <section class="card roster-card">
           <div class="section-head">
             <h2>所属冒険者</h2>
           </div>
           <div id="roster" class="stack"></div>
         </section>
 
-        <section class="card">
+        <section class="card dungeon-card">
           <div class="section-head">
             <h2>探検先ダンジョン</h2>
           </div>
           <div id="dungeons" class="stack"></div>
         </section>
 
-        <section class="card">
+        <div class="guild-actions">
+          <button type="button" id="expandBtn">ギルド拡張</button>
+          <button type="button" id="bankruptBtn" class="danger">自己破産</button>
+        </div>
+
+        <section class="card recruits-card">
           <div class="section-head">
             <h2>本日の志願者</h2>
           </div>
           <div id="recruits" class="stack"></div>
         </section>
 
-        <section class="card">
+        <section class="card warehouse-card">
           <div class="section-head">
-            <h2>倉庫</h2>
+            <h2>販売品</h2>
           </div>
           <div id="inventory" class="stack"></div>
         </section>
@@ -122,6 +125,6 @@
       </div>
     </div>
 
-    <script src="game.js?v=52"></script>
+    <script src="game.js?v=57"></script>
   </body>
 </html>

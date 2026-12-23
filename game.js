@@ -388,8 +388,8 @@
   function buyTreasure(member, treasure) {
     if (state.inventory.length >= cap().stock) {
       member.loyalty = clamp(member.loyalty - 5, 0, 100);
-      addLog(`倉庫がいっぱいで ${member.name} の ${treasure.name} を買い取れなかった。`);
-      return { bought: false, name: treasure.name, rank: treasure.rank, reason: "倉庫" };
+      addLog(`販売品がいっぱいで ${member.name} の ${treasure.name} を買い取れなかった。`);
+      return { bought: false, name: treasure.name, rank: treasure.rank, reason: "販売品" };
     }
     const price = Math.round(treasure.base * BUY_MULT[state.buyTier]);
     if (state.gold < price) {
@@ -872,7 +872,7 @@
         <strong>${dungeon.name}</strong>
         <p class="muted dungeon-stats">
           <span>難易度 ${dungeon.difficulty}</span>
-          <span>パーティ ${party.length} / ${MAX_PARTY}人</span>
+          <span>${party.length}人</span>
           <span>失敗率 ${failChance(party, dungeon, false)}%</span>
         </p>
       `;
@@ -883,11 +883,11 @@
     state.recruits.forEach((person) => els.recruits.appendChild(renderPerson(person, "recruit")));
 
     els.inventory.innerHTML = "";
-    if (!state.inventory.length) els.inventory.innerHTML = `<p class="muted">倉庫は空です。</p>`;
+    if (!state.inventory.length) els.inventory.innerHTML = `<p class="muted">販売品はありません。</p>`;
     state.inventory.forEach((item) => {
       const card = document.createElement("article");
       card.className = "item";
-      card.innerHTML = `<div><strong>${item.name}</strong><p class="muted">${item.rank} / ${money(item.sellPrice)}</p></div><span>${item.daysLeft <= 0 ? "本日売約" : `売却まであと${item.daysLeft}日`}</span>`;
+      card.innerHTML = `<div><strong>${item.name}</strong><p class="muted item-detail">${item.rank} / ${money(item.sellPrice)}</p><p class="item-price">${money(item.sellPrice)}</p></div><span class="item-wait">${item.daysLeft <= 0 ? "本日売約" : `売却まであと${item.daysLeft}日`}</span>`;
       els.inventory.appendChild(card);
     });
 
@@ -926,7 +926,7 @@
     if (!next || state.gold < next.cost) return;
     state.gold -= next.cost;
     state.expand += 1;
-    addLog(`ギルドを拡張し、ギルドLv${guildLevel()}・団員${cap().members}人・倉庫${cap().stock}枠になった。`);
+    addLog(`ギルドを拡張し、ギルドLv${guildLevel()}・団員${cap().members}人・販売品${cap().stock}枠になった。`);
     render();
   });
   document.querySelectorAll(".standby-all-btn").forEach((button) => {

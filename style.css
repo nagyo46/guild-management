@@ -76,6 +76,12 @@ h2 { font-size: 20px; }
   align-items: end;
 }
 
+.guild-actions {
+  display: flex;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+
 label {
   display: grid;
   gap: 6px;
@@ -121,6 +127,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   content: " / ";
 }
 .dungeon-stats span { display: inline; }
+.item-price { display: none; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag {
   font-size: 11px;
@@ -284,13 +291,43 @@ button:disabled { opacity: 0.45; cursor: default; }
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    grid-template-areas:
+      "roster dungeon"
+      "roster warehouse"
+      "actions actions"
+      "recruits recruits";
     gap: 8px;
   }
-  .layout > section {
+  .layout > section,
+  .guild-actions {
     min-width: 0;
   }
-  .layout > section:nth-child(n+3) {
-    grid-column: 1 / -1;
+  .roster-card { grid-area: roster; }
+  .dungeon-card { grid-area: dungeon; }
+  .guild-actions { grid-area: actions; }
+  .recruits-card { grid-area: recruits; }
+  .warehouse-card { grid-area: warehouse; }
+  .warehouse-card .stack { gap: 6px; margin-top: 8px; }
+  .warehouse-card .item {
+    padding: 6px;
+    gap: 2px;
+  }
+  .warehouse-card .item strong {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .warehouse-card .item .item-detail { display: none; }
+  .warehouse-card .item-price {
+    display: block;
+    margin: 0;
+    font-size: 11px;
+    color: var(--gold);
+    line-height: 1.3;
+  }
+  .warehouse-card .item-wait {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.3;
   }
   .layout .card,
   .layout .person,
@@ -315,23 +352,34 @@ button:disabled { opacity: 0.45; cursor: default; }
     display: grid;
     gap: 6px;
   }
+  .topbar { gap: 8px; }
   .stats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
     width: 100%;
   }
   .stat {
     min-width: 0;
-    padding: 10px;
+    padding: 4px 3px;
+    border-radius: 8px;
+    text-align: center;
   }
-  .stat strong { font-size: 18px; }
+  .stat span { font-size: 10px; }
+  .stat strong { font-size: 12px; line-height: 1.3; }
   .toolbar {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: stretch;
   }
+  .guild-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
   .toolbar label,
   .toolbar button,
+  .guild-actions button,
   .person-actions,
   .person-actions select,
   .person button,
